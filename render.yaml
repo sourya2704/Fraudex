@@ -31,3 +31,9 @@ services:
       # Optional: a Google AI Studio key gives AI-written explanations.
       - key: GEMINI_API_KEY
         sync: false
+      # Optional: email the inbox owner about high-risk invoices that arrive
+      # in a connected inbox (a Gmail address + its App Password).
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false

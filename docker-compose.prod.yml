@@ -36,6 +36,12 @@ services:
       RAG_EMBEDDER: ${RAG_EMBEDDER:-local}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      # Connected inboxes (Settings → Connected inboxes)
+      MAIL_POLL_INTERVAL_SECONDS: ${MAIL_POLL_INTERVAL_SECONDS:-300}
+      MAIL_ENCRYPTION_KEY: ${MAIL_ENCRYPTION_KEY:-}
+      # Optional: email the inbox owner about high-risk invoices
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:

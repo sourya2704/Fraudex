@@ -74,6 +74,14 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/api", api)
 
 
+# Starlette doesn't run a mounted app's startup handlers, so start the
+# inbox poller from here as well.
+@app.on_event("startup")
+def _start_mail_poller():
+    from app.mail.poller import start_poller
+    start_poller()
+
+
 @app.get("/health", include_in_schema=False)
 def health():
     return {"status": "ok"}

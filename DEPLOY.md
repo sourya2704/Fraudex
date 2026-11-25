@@ -56,6 +56,23 @@ connection string.
 Free-tier limits: the service sleeps after 15 minutes idle (the first visit then
 takes about a minute), and uploaded files are lost on redeploy.
 
+## Connected inboxes (invoices by email)
+
+Admins and finance managers connect the inbox invoices arrive in under
+Settings → Connected inboxes (email + app password; Gmail needs 2-Step
+Verification and an App Password). The server checks every enabled inbox
+every `MAIL_POLL_INTERVAL_SECONDS` (default 300) and imports each PDF / JPG /
+PNG attachment as an invoice, fraud-checks it and notifies the owner.
+
+- Mailbox passwords are encrypted with `MAIL_ENCRYPTION_KEY`, or a key
+  derived from `JWT_SECRET_KEY`. Changing that secret means reconnecting the
+  inboxes.
+- Set `SMTP_USER` / `SMTP_PASSWORD` to also email the owner about high-risk
+  invoices.
+- Run one server process: the checker runs inside it.
+- On Render's free tier the service sleeps when idle, and inboxes are only
+  checked while it is awake. "Check now" always works.
+
 ## AI explanations
 
 - There is no Ollama in the cloud. Without an LLM the app still scores

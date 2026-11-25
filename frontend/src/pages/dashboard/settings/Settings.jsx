@@ -7,6 +7,7 @@ import { useTheme } from "../../../context/ThemeContext";
 import Sidebar from "../../Sidebar/Sidebar";
 import NotificationBell from "../../../components/NotificationBell";
 import ModelPanel from "../../../components/ModelPanel";
+import InboxPanel from "../../../components/InboxPanel";
 
 const ROLE_META = {
   ADMIN:           { label: "Admin",           cls: "bg-rose-50 text-rose-600 border-rose-200",       dot: "bg-rose-500",   solidBg: "bg-rose-500"   },
@@ -371,6 +372,9 @@ export default function Settings() {
 
             </div>
           </section>
+
+          {/* ── Connected inboxes (admins and finance managers) ──── */}
+          {(authUser?.role === "ADMIN" || authUser?.role === "FINANCE_MANAGER") && <InboxPanel />}
 
           {/* ── Fraud model (admins and finance managers) ─────────── */}
           {(authUser?.role === "ADMIN" || authUser?.role === "FINANCE_MANAGER") && (

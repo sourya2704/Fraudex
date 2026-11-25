@@ -6,6 +6,7 @@ import tempfile
 os.environ["DATABASE_URL"] = f"sqlite:///{os.path.join(tempfile.mkdtemp(), 'test.db')}"
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret")
 os.environ["RAG_EMBEDDER"] = "local"  # never wait on Ollama in tests
+os.environ["MAIL_POLLING"] = "off"  # no background inbox polling in tests
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pytest  # noqa: E402

@@ -18,6 +18,7 @@ from app.models.notification import Notification
 from app.models.password_reset import PasswordResetOTP
 from app.models.password_history import PasswordHistory
 from app.models.user_avatar import UserAvatar
+from app.models.mailbox import MailboxConnection, EmailIngestion
 
 from app.api.users import router as users_router
 from app.api.auth import router as auth_router
@@ -31,6 +32,7 @@ from app.api.password_reset import router as password_reset_router
 from app.api.ml import router as ml_router
 from app.api.batch import router as batch_router
 from app.api.vendor_insights import router as vendor_insights_router
+from app.api.mailboxes import router as mailboxes_router
 
 app = FastAPI(
     title="FrauDex API",
@@ -85,6 +87,13 @@ app.include_router(password_reset_router)
 app.include_router(ml_router)
 app.include_router(batch_router)
 app.include_router(vendor_insights_router)
+app.include_router(mailboxes_router)
+
+
+@app.on_event("startup")
+def _start_mail_poller():
+    from app.mail.poller import start_poller
+    start_poller()
 
 
 @app.get("/", tags=["Health"])
