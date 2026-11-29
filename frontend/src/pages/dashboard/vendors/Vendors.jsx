@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import apiClient, { apiError } from "../../../api/client";
 import NotificationBell from "../../../components/NotificationBell";
 import Sidebar from "../../Sidebar/Sidebar";
+import StickerStrip from "../../../components/StickerStrip";
 
 // Some records store the GSTIN with a "GSTIN" prefix; show the number itself.
 const gstin = (t) => (t || "").replace(/^GSTIN/i, "");
@@ -59,6 +60,7 @@ export default function Vendors() {
         </header>
 
         <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8">
+          <StickerStrip page="vendors" />
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm" data-no-tilt>
             <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4">
               <label className="flex h-9 min-w-52 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/60 px-3">

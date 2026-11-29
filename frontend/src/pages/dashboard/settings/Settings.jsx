@@ -9,6 +9,7 @@ import NotificationBell from "../../../components/NotificationBell";
 import ModelPanel from "../../../components/ModelPanel";
 import InboxPanel from "../../../components/InboxPanel";
 import TeamPanel from "../../../components/TeamPanel";
+import StickerStrip from "../../../components/StickerStrip";
 
 const ROLE_META = {
   ADMIN:           { label: "Admin",           cls: "bg-rose-50 text-rose-600 border-rose-200",       dot: "bg-rose-500",   solidBg: "bg-rose-500"   },
@@ -162,6 +163,7 @@ export default function Settings() {
         </header>
 
         <div className="mx-auto max-w-2xl space-y-4 px-5 py-8 sm:px-8">
+          <StickerStrip page="settings" />
 
           {/* ── Profile card ─────────────────────────────────────── */}
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">

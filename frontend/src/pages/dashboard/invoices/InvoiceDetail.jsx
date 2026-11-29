@@ -21,6 +21,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import apiClient, { apiError } from "../../../api/client";
 import Sidebar from "../../Sidebar/Sidebar";
 import { useAuth } from "../../../context/AuthContext";
+import StickerStrip from "../../../components/StickerStrip";
 
 /* ── helpers ──────────────────────────────────────────────────────────────── */
 const STATUS_STYLE = {
@@ -480,6 +481,7 @@ export default function InvoiceDetail() {
         </header>
 
         <div className="mx-auto max-w-6xl space-y-5 px-5 py-6 sm:px-8">
+          <StickerStrip page="invoice" />
 
           {actionError && (
             <div role="alert" className="flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
