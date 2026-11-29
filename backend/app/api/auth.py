@@ -77,6 +77,10 @@ def get_me(current_user: User = Depends(get_current_user)):
         "name": current_user.name,
         "email": current_user.email,
         "role": current_user.role,
+        "organization_id": current_user.organization_id,
+        "organization_name": current_user.organization.name if current_user.organization else None,
+        "is_platform_admin": bool(current_user.role == "ADMIN" and current_user.organization
+                                  and current_user.organization.is_platform),
     }
 
 

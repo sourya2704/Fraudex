@@ -34,6 +34,8 @@ class Invoice(Base):
 
     invoice_number = Column(String(100), index=True, nullable=True)
 
+    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=True, index=True)
+
 
     vendor_id = Column(
         Integer,

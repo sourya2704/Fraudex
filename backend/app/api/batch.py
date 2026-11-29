@@ -10,6 +10,7 @@ from app.api.invoices import run_and_store_detection
 from app.core.audit import log_action
 from app.core.dependencies import get_db, require_role
 from app.core.notifications import notify_all_admins
+from app.core.tenancy import set_tenant
 from app.database.connection import SessionLocal
 from app.models.fraud_detection_result import FraudDetectionResult
 from app.models.invoice import Invoice
@@ -17,10 +18,24 @@ from app.models.user import User
 
 router = APIRouter(prefix="/batch", tags=["Batch"])
 
-# One batch fraud check at a time; progress is polled through GET.
-_lock = threading.Lock()
-_job = {"state": "idle", "scope": None, "total": 0, "done": 0, "failed": 0,
-        "levels": {}, "started_at": None, "finished_at": None, "error": None}
+# One batch fraud check at a time per company; progress is polled through GET.
+_guard = threading.Lock()
+_locks: dict = {}
+_jobs: dict = {}
+
+
+def _idle_job() -> dict:
+    return {"state": "idle", "scope": None, "total": 0, "done": 0, "failed": 0,
+            "levels": {}, "started_at": None, "finished_at": None, "error": None}
+
+
+def _company(organization_id):
+    """(lock, job) for one company, created on first use."""
+    with _guard:
+        if organization_id not in _locks:
+            _locks[organization_id] = threading.Lock()
+            _jobs[organization_id] = _idle_job()
+        return _locks[organization_id], _jobs[organization_id]
 
 _COMMIT_EVERY = 50
 
@@ -38,8 +53,11 @@ def _target_ids(db: Session, scope: str) -> list[int]:
     return [row.id for row in query.order_by(Invoice.created_at, Invoice.id).all()]
 
 
-def _run(ids: list[int], user_id: int):
+def _run(ids: list[int], user_id: int, organization_id):
+    lock, _job = _company(organization_id)
     db = SessionLocal()
+    # Duplicate and vendor-history checks must only compare within the company.
+    set_tenant(db, organization_id)
     try:
         for i, invoice_id in enumerate(ids, 1):
             try:
@@ -74,7 +92,7 @@ def _run(ids: list[int], user_id: int):
                     finished_at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     finally:
         db.close()
-        _lock.release()
+        lock.release()
 
 
 @router.get("/fraud-check")
@@ -82,7 +100,8 @@ def batch_status(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role("ADMIN", "FINANCE_MANAGER")),
 ):
-    return {"job": dict(_job), "unanalyzed": len(_target_ids(db, "unanalyzed"))}
+    _, job = _company(current_user.organization_id)
+    return {"job": dict(job), "unanalyzed": len(_target_ids(db, "unanalyzed"))}
 
 
 @router.post("/fraud-check", status_code=status.HTTP_202_ACCEPTED)
@@ -91,14 +110,16 @@ def start_batch(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role("ADMIN", "FINANCE_MANAGER")),
 ):
-    if not _lock.acquire(blocking=False):
+    lock, _job = _company(current_user.organization_id)
+    if not lock.acquire(blocking=False):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A batch check is already running")
     ids = _target_ids(db, body.scope)
     if not ids:
-        _lock.release()
+        lock.release()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No invoices to check")
     _job.update(state="running", scope=body.scope, total=len(ids), done=0, failed=0, levels={},
                 started_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 finished_at=None, error=None)
-    threading.Thread(target=_run, args=(ids, current_user.id), daemon=True).start()
+    threading.Thread(target=_run, args=(ids, current_user.id, current_user.organization_id),
+                     daemon=True).start()
     return {"job": dict(_job)}

@@ -15,6 +15,7 @@ class MailboxConnection(Base):
     # The owner: invoices from this inbox are uploaded in their name and they
     # get the notifications.
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=True, index=True)
 
     email = Column(String(255), nullable=False)
     imap_host = Column(String(255), nullable=False)

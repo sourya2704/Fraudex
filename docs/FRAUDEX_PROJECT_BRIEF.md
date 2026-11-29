@@ -47,7 +47,7 @@ combines explainable rules + pattern-learning ML + AI explanations + a human.
 | Auth | **JWT** tokens (python-jose), **bcrypt** password hashing (passlib), role-based access | Security |
 | Frontend | React + Vite + Tailwind CSS, Recharts, three.js (3D background) | Dashboard UI (teammate's area; I integrated the APIs) |
 | Deployment | **Docker** (multi-stage build), Docker Compose, **Render** (hosting), **Neon** (PostgreSQL) | One container serves website + API |
-| Testing | **pytest** (32 tests), Playwright (browser end-to-end checks) | Automated verification |
+| Testing | **pytest** (38 tests), Playwright (browser end-to-end checks) | Automated verification |
 
 ---
 
@@ -314,6 +314,39 @@ high-risk invoices, risk distribution, trends, vendor risk), review endpoints
   failure stored (not crashed), API connect/list/sync/activity/permissions,
   password encryption.
 
+### 5.12 Multiple companies (multi-tenancy)
+- **What:** many companies can use one FrauDex deployment, and each sees only
+  its own invoices, vendors, fraud results, reviews, analytics, audit log,
+  inboxes and uploaded policies. Signing up creates a new company with the
+  person as its **admin**; the admin adds the team (Settings → Team) with a
+  role (Admin / Finance manager / Employee) and a temporary password.
+- **How (where):** an `organizations` table and an `organization_id` column on
+  users, vendors, invoices, mailboxes and knowledge chunks
+  (`app/models/organization.py`). `app/core/tenancy.py` uses two SQLAlchemy
+  hooks: after login, the request's database session is tagged with the user's
+  company; a `do_orm_execute` hook then adds "belongs to this company" to
+  **every** ORM query (`with_loader_criteria`), including joins and
+  aggregates, and child tables (fraud results, reviews, line items, audit log)
+  are limited through their invoice/vendor/user. A `before_flush` hook stamps
+  new rows with the company. This is safer than adding a filter by hand to
+  ~70 queries, where one forgotten filter would leak data.
+- **Fraud checks stay inside the company:** duplicate-invoice, near-duplicate,
+  vendor history and the ML features only compare with the same company's
+  invoices. A supplier's GSTIN is unique per company (two companies can share
+  a supplier).
+- **Shared parts:** the built-in policy knowledge base and the trained fraud
+  model are shared. Only the **platform admin** (admin of the "FrauDex Demo"
+  company that runs the deployment) can retrain or roll back the model.
+- **Migration:** `app/database/migrations.py` runs on every start: adds the
+  new columns, changes the GSTIN uniqueness, and moves all existing data into
+  the "FrauDex Demo" company. Tested on a real PostgreSQL database built with
+  the previous version of the code.
+- **Tests:** 6 tests (`tests/test_tenancy.py`): two companies never see each
+  other's invoices/vendors/analytics/audit; same invoice in two companies is
+  not a duplicate but is within one; team management only within the company;
+  only the platform admin changes the model; company policies are private and
+  built-in ones can't be deleted; the migration.
+
 ### 5.10 Frontend (teammate's main area; I integrated it)
 - Pages: Login, Signup, Forgot password, Dashboard, Upload Invoice (single and
   bulk), Invoices list (with "Check all"), Invoice detail (fraud flags, AI
@@ -326,7 +359,7 @@ high-risk invoices, risk distribution, trends, vendor risk), review endpoints
 
 ## 6. Testing
 
-- **Unit/integration tests — 32 pytest tests** (`backend/tests/`), run on an
+- **Unit/integration tests — 38 pytest tests** (`backend/tests/`), run on an
   isolated temporary SQLite database:
   - `test_fraud.py` — rule engine behaviour
   - `test_parser.py` — field extraction
@@ -334,6 +367,7 @@ high-risk invoices, risk distribution, trends, vendor risk), review endpoints
   - `test_ml.py` — ordinary invoices (including one uploaded 290 days late)
     must score below the threshold; fraud patterns (invoice >2 years old,
     duplicate number, 21% GST, 8× usual amount) must score at or above it
+  - `test_tenancy.py` — company data isolation, team, migration (see 5.12)
   - `test_mailboxes.py` — email intake with a fake IMAP server (see 5.11)
   - `test_knowledge.py` — every flag code has a policy passage; search finds
     the right rule; the explanation cites [P1] and [P2]; empty knowledge base
@@ -400,6 +434,7 @@ All planned features are complete, tested and deployed:
 | Tests (25 pytest + browser E2E) | Done |
 | Docker + Render/Neon deployment | Done |
 | Connected inboxes: auto-import invoices from email | Done (IMAP + app password) |
+| Multiple companies with separate data + team management | Done |
 
 **Future work:** real labelled data; cloud file storage; email/Slack alerts;
 a purchase-order (PO) matching check; GSTIN verification against the
@@ -423,6 +458,8 @@ I designed and built the complete backend and AI/ML layer:
 - the 7-agent LangGraph AI pipeline with Gemini/Ollama and a no-LLM fallback;
 - the RAG knowledge base with policy citations and a local embedding fallback;
 - batch fraud checking and the vendor-insights APIs;
+- multi-company support: data isolation with SQLAlchemy hooks, signup
+  creating a company, team management, and a safe database migration;
 - connected inboxes: automatic invoice import from email (IMAP, encrypted
   credentials, background polling, notifications);
 - pytest test suite and Docker/Render deployment.
@@ -480,3 +517,4 @@ I designed and built the complete backend and AI/ML layer:
 20. What are the limitations and what would you do next?
 21. What exactly did you build yourself?
 22. How does the email feature avoid importing the same invoice twice? How is the mailbox password protected? Why not OAuth?
+23. How do you keep one company's data away from another's? What if a developer forgets a filter?

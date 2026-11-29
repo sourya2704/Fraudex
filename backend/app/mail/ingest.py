@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session
 from app.api.invoices import extract_into_invoice, run_and_store_detection
 from app.core.audit import log_action
 from app.core.notifications import notify, notify_all_admins
+from app.core.tenancy import clear_tenant, set_tenant
 from app.core.storage import ALLOWED_EXTENSIONS, MAX_FILE_SIZE, build_stored_path, ensure_storage_dir
 from app.extraction import ExtractionError
 from app.mail.crypto import decrypt_password
@@ -60,6 +61,9 @@ _GENERIC_TYPES = {"application/octet-stream", "application/x-pdf", "binary/octet
 # One check per mailbox at a time (the poller and "Check now" share these).
 _locks: dict[int, threading.Lock] = {}
 _locks_guard = threading.Lock()
+
+
+_NO_TENANT = object()
 
 
 class MailboxBusy(Exception):
@@ -252,6 +256,10 @@ def sync_mailbox(db: Session, mailbox: MailboxConnection, connect_fn=None) -> di
     summary = {"messages": 0, "invoices": 0, "failed": 0, "skipped": 0, "error": None}
     flagged: list[EmailIngestion] = []
     client = None
+    # Imported invoices belong to the inbox's company, and the fraud check
+    # compares them only with that company's invoices.
+    previous_tenant = db.info.get("organization_id", _NO_TENANT)
+    set_tenant(db, mailbox.organization_id)
     try:
         client = (connect_fn or connect)(mailbox.imap_host, mailbox.imap_port, mailbox.username,
                             decrypt_password(mailbox.password_encrypted))
@@ -289,6 +297,10 @@ def sync_mailbox(db: Session, mailbox: MailboxConnection, connect_fn=None) -> di
             except Exception:
                 pass
         lock.release()
+        if previous_tenant is _NO_TENANT:
+            clear_tenant(db)
+        else:
+            set_tenant(db, previous_tenant)
 
     if flagged:
         _send_alert_email(mailbox.owner.email if mailbox.owner else mailbox.email, flagged)

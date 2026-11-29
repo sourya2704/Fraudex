@@ -25,6 +25,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.main import app as api
 from app.database.connection import SessionLocal
+from app.core.tenancy import platform_organization
 
 STATIC_DIR = os.path.abspath(os.getenv("STATIC_DIR", "static"))
 
@@ -40,7 +41,10 @@ def _ensure_admin():
     try:
         # Only creates; never resets a password someone changed in the app.
         if db.query(User).filter(User.email == email).first() is None:
-            db.add(User(name="Admin", email=email, password_hash=hash_password(password), role="ADMIN"))
+            # The deployment's own admin: owns the demo data and the shared fraud model.
+            org = platform_organization(db)
+            db.add(User(name="Admin", email=email, password_hash=hash_password(password), role="ADMIN",
+                        organization_id=org.id))
             db.commit()
             print(f"[startup] created admin {email}")
     finally:

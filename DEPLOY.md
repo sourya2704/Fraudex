@@ -56,6 +56,14 @@ connection string.
 Free-tier limits: the service sleeps after 15 minutes idle (the first visit then
 takes about a minute), and uploaded files are lost on redeploy.
 
+## Companies
+
+Each sign-up creates a separate company; its people only see its own data.
+The admin from `ADMIN_EMAIL` belongs to the "FrauDex Demo" company, which
+holds the demo invoices and is the only one allowed to retrain the shared
+fraud model. On the first start after upgrading, all existing data and
+accounts are moved into "FrauDex Demo" automatically.
+
 ## Connected inboxes (invoices by email)
 
 Admins and finance managers connect the inbox invoices arrive in under

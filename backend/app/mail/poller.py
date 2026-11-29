@@ -22,10 +22,11 @@ _stop = threading.Event()
 
 
 def poll_once() -> None:
-    db = SessionLocal()
-    try:
+    with SessionLocal() as db:
         ids = [m.id for m in db.query(MailboxConnection.id).filter(MailboxConnection.enabled.is_(True))]
-        for mailbox_id in ids:
+    # A fresh session per inbox: each one is limited to its own company.
+    for mailbox_id in ids:
+        with SessionLocal() as db:
             mailbox = db.get(MailboxConnection, mailbox_id)
             if mailbox is None or not mailbox.enabled:
                 continue
@@ -37,9 +38,7 @@ def poll_once() -> None:
                 pass
             except Exception as e:
                 db.rollback()
-                print(f"[mail] {mailbox.email}: {type(e).__name__}: {e}")
-    finally:
-        db.close()
+                print(f"[mail] mailbox {mailbox_id}: {type(e).__name__}: {e}")
 
 
 def _loop() -> None:
