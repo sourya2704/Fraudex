@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.audit import log_action
-from app.core.dependencies import get_db, require_role
+from app.core.dependencies import get_db, require_platform_admin, require_role
 from app.database.connection import SessionLocal
 from app.ml.model import LOCAL_MODEL_PATH, load_model
 from app.ml.training import BACKUP_PATH, count_reviews, retrain_with_reviews
@@ -39,7 +39,10 @@ def model_status(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role("ADMIN", "FINANCE_MANAGER")),
 ):
-    reviews = count_reviews(db)
+    # The model is shared and trained on every company's decisions, so the
+    # counts are too (numbers only; no company's invoices are shown).
+    with SessionLocal() as all_companies:
+        reviews = count_reviews(all_companies)
     trained = (_model_summary() or {}).get("trained_on") or {}
     used = trained.get("real_reviewed_invoices", 0)
     return {
@@ -75,7 +78,7 @@ def _run_retrain(user_id: int):
 
 
 @router.post("/retrain", status_code=status.HTTP_202_ACCEPTED)
-def start_retrain(current_user: User = Depends(require_role("ADMIN"))):
+def start_retrain(current_user: User = Depends(require_platform_admin)):
     if not _job_lock.acquire(blocking=False):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A retrain is already running")
     _job.update(state="running", step="Starting", result=None, error=None, finished_at=None,
@@ -87,7 +90,7 @@ def start_retrain(current_user: User = Depends(require_role("ADMIN"))):
 @router.post("/rollback")
 def rollback_model(
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_role("ADMIN")),
+    current_user: User = Depends(require_platform_admin),
 ):
     if _job["state"] == "running":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Wait for the retrain to finish")

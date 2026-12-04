@@ -13,6 +13,7 @@ import apiClient from "../../api/client";
 import Sidebar from "../Sidebar/Sidebar";
 import { useAuth } from "../../context/AuthContext";
 import NotificationBell from "../../components/NotificationBell";
+import StickerStrip from "../../components/StickerStrip";
 
 /* ── helpers ──────────────────────────────────────────────────────────────── */
 const STATUS_STYLE = {
@@ -235,6 +236,7 @@ export default function Dashboard() {
         </header>
 
         <div className="mx-auto max-w-7xl space-y-5 px-5 py-6 sm:px-8">
+          <StickerStrip page="dashboard" />
 
           {/* ── KPI Cards ────────────────────────────────────────────── */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

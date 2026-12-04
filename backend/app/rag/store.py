@@ -1,6 +1,7 @@
 from typing import Optional
 import numpy as np
 from sqlalchemy.orm import Session
+from app.core.tenancy import current_tenant
 from app.models.knowledge_chunk import KnowledgeChunk
 from app.rag.embeddings import embed_text, embed_texts, local_embed
 from app.rag.chunker import chunk_text
@@ -28,9 +29,9 @@ class RAGStore:
         chunks: Optional[list[str]] = None,
     ) -> int:
         """Index a document; pass `chunks` to choose the passages yourself."""
-        self.db.query(KnowledgeChunk).filter(
-            KnowledgeChunk.document_name == document_name
-        ).delete()
+        # Bulk deletes aren't tenant-filtered: only replace this company's
+        # copy (or, with no company, the built-in one).
+        self._own_chunks(document_name).delete(synchronize_session=False)
 
         if chunks is None:
             chunks = chunk_text(content)
@@ -41,6 +42,7 @@ class RAGStore:
 
         for chunk_text_val, embedding in zip(chunks, embeddings):
             chunk = KnowledgeChunk(
+                organization_id=current_tenant(self.db),
                 document_name=document_name,
                 source_type=source_type,
                 chunk_text=chunk_text_val,
@@ -118,11 +120,15 @@ class RAGStore:
             for r in rows
         ]
 
+    def _own_chunks(self, document_name: str):
+        org = current_tenant(self.db)
+        owner = (KnowledgeChunk.organization_id.is_(None) if org is None
+                 else KnowledgeChunk.organization_id == org)
+        return self.db.query(KnowledgeChunk).filter(
+            KnowledgeChunk.document_name == document_name, owner)
+
     def delete_document(self, document_name: str) -> int:
-        deleted = (
-            self.db.query(KnowledgeChunk)
-            .filter(KnowledgeChunk.document_name == document_name)
-            .delete()
-        )
+        """Delete a document the current company uploaded (never a built-in one)."""
+        deleted = self._own_chunks(document_name).delete(synchronize_session=False)
         self.db.commit()
         return deleted

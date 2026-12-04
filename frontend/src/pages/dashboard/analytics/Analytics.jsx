@@ -8,6 +8,7 @@ import {
 import apiClient from "../../../api/client";
 import Sidebar from "../../Sidebar/Sidebar";
 import NotificationBell from "../../../components/NotificationBell";
+import StickerStrip from "../../../components/StickerStrip";
 
 /* ── helpers ──────────────────────────────────────────────────────────────── */
 function fmt(v) { return v == null ? "—" : v; }
@@ -144,6 +145,7 @@ export default function Analytics() {
         </header>
 
         <div className="mx-auto max-w-7xl space-y-5 px-5 py-6 sm:px-8">
+          <StickerStrip page="analytics" />
 
           {/* ── KPI row ──────────────────────────────────────────────── */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">

@@ -652,3 +652,114 @@ html.dark [class*="ring-4"][class*="ring-white"] { box-shadow: 0 0 0 4px #191813
 
 /* Notification dropdown */
 html.dark [class*="bg-white"][class*="shadow-xl"] { background-color: #191813 !important; }
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/*  STICKERS — the "Did you know?" note and die-cut stickers (StickerStrip)    */
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* Raw colours on purpose: the Tailwind palette is remapped to the brand, and
+   stickers should pop in their own colours in both themes. */
+:root {
+  --sticker-coral: #ff6b57;
+  --sticker-sun:   #ffc93c;
+  --sticker-mint:  #3ddc97;
+  --sticker-pink:  #ff7eb6;
+  --sticker-peach: #ffa76b;
+  --sticker-teal:  #2ec4b6;
+  --sticker-ink:   #17160f;
+  --sticker-edge:  #ffffff;       /* the die-cut white border */
+  --note-bg:       #fff4c2;
+  --note-ink:      #4a3d10;
+  --note-tape:     rgba(255, 126, 182, 0.55);
+}
+html.dark {
+  --sticker-edge:  #f1eee3;
+  --note-bg:       #3a3214;
+  --note-ink:      #ffe9a3;
+  --note-tape:     rgba(255, 126, 182, 0.4);
+}
+
+.sticker-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-bottom: 20px;
+}
+
+.sticker-note {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 640px;
+  padding: 10px 14px 10px 12px;
+  border-radius: 10px;
+  background: var(--note-bg);
+  color: var(--note-ink);
+  font-size: 12px;
+  line-height: 1.5;
+  transform: rotate(-0.6deg);
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.35);
+}
+html.dark .sticker-note { box-shadow: inset 0 0 0 1px rgba(255, 201, 60, 0.22), 0 6px 14px -8px rgba(0, 0, 0, 0.6); }
+.sticker-note strong { font-weight: 700; margin-right: 2px; }
+.sticker-note__icon { flex-shrink: 0; margin-top: 2px; color: var(--sticker-coral); }
+.sticker-note__tape {
+  position: absolute;
+  top: -7px;
+  left: 18px;
+  width: 46px;
+  height: 14px;
+  background: var(--note-tape);
+  transform: rotate(-4deg);
+  border-radius: 2px;
+}
+
+.sticker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 3px solid var(--sticker-edge);
+  color: var(--sticker-ink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 -1px rgba(0, 0, 0, 0.18), 0 10px 18px -10px rgba(0, 0, 0, 0.45);
+  transform: rotate(var(--tilt, 0deg));
+  animation: sticker-bob 4.5s ease-in-out var(--delay, 0s) infinite;
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  user-select: none;
+}
+.sticker:hover { animation-play-state: paused; transform: rotate(0deg) scale(1.12); }
+
+.sticker--coral { background: var(--sticker-coral); }
+.sticker--sun   { background: var(--sticker-sun); }
+.sticker--mint  { background: var(--sticker-mint); }
+.sticker--pink  { background: var(--sticker-pink); }
+.sticker--peach { background: var(--sticker-peach); }
+.sticker--teal  { background: var(--sticker-teal); }
+
+@keyframes sticker-bob {
+  0%, 100% { transform: rotate(var(--tilt, 0deg)) translateY(0); }
+  50%      { transform: rotate(calc(var(--tilt, 0deg) * -0.4)) translateY(-4px); }
+}
+
+/* Medium screens: the fact stays, the stickers would crowd the page.
+   Phones: the content column is too narrow for either. */
+@media (max-width: 1024px) {
+  .sticker-row { display: none; }
+}
+@media (max-width: 640px) {
+  .sticker-strip { display: none; }
+}

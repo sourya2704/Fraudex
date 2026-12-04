@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Too
 import apiClient, { apiError } from "../../../api/client";
 import NotificationBell from "../../../components/NotificationBell";
 import Sidebar from "../../Sidebar/Sidebar";
+import StickerStrip from "../../../components/StickerStrip";
 
 // Some records store the GSTIN with a "GSTIN" prefix; show the number itself.
 const gstin = (t) => (t || "").replace(/^GSTIN/i, "");
@@ -77,6 +78,7 @@ export default function VendorProfile() {
         </header>
 
         <div className="mx-auto max-w-6xl space-y-5 px-5 py-6 sm:px-8">
+          <StickerStrip page="vendor" />
           {error && <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">{error}</p>}
           {!data && !error && <p className="text-sm text-slate-400">Loading…</p>}
 

@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from typing import Optional
 
 from app.core.security import JWT_SECRET_KEY, JWT_ALGORITHM
+from app.core.tenancy import set_tenant
 from app.database.connection import SessionLocal
 from app.models.user import User
 
@@ -66,6 +67,8 @@ def get_current_user(
     if user is None:
         raise credentials_exception
 
+    # From here on this request's queries only see the user's company.
+    set_tenant(db, user.organization_id)
     return user
 
 def require_role(*allowed_roles: str):
@@ -79,3 +82,14 @@ def require_role(*allowed_roles: str):
         return current_user
 
     return role_checker
+
+
+def require_platform_admin(current_user: User = Depends(get_current_user)) -> User:
+    """An admin of the organization that runs this deployment (shared settings, e.g. the fraud model)."""
+    org = current_user.organization
+    if current_user.role != "ADMIN" or org is None or not org.is_platform:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the platform administrator can change the shared fraud model",
+        )
+    return current_user

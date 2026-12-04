@@ -39,6 +39,7 @@ function StrengthBar({ password }) {
 function validate(form) {
   const e = {};
   if (!form.name.trim() || form.name.trim().length < 2) e.name = "Full name must be at least 2 characters.";
+  if (!form.company.trim() || form.company.trim().length < 2) e.company = "Company name must be at least 2 characters.";
   if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Valid email required.";
   if (!form.password || form.password.length < 6) e.password = "Password must be at least 6 characters.";
   else if (getStrength(form.password).score <= 1)  e.password = "Password too weak — add numbers or symbols.";
@@ -58,7 +59,7 @@ export default function Signup() {
   const navigate  = useNavigate();
   const { login } = useAuth();
 
-  const [form, setForm]       = useState({ name: "", email: "", password: "", confirm: "" });
+  const [form, setForm]       = useState({ name: "", company: "", email: "", password: "", confirm: "" });
   const [errs, setErrs]       = useState({});
   const [serverErr, setServerErr] = useState("");
   const [showPwd, setShowPwd] = useState(false);
@@ -79,7 +80,11 @@ export default function Signup() {
     setErrs({});
     setLoading(true);
     try {
-      await apiClient.post("/users/", { name: form.name.trim(), email: form.email.trim(), password: form.password, role: "EMPLOYEE" });
+      // Creates the company's workspace, with this user as its admin.
+      await apiClient.post("/users/", {
+        name: form.name.trim(), company_name: form.company.trim(),
+        email: form.email.trim(), password: form.password,
+      });
       await login(form.email.trim(), form.password, false);
       navigate("/dashboard", { replace: true });
     } catch (err) {
@@ -108,7 +113,7 @@ export default function Signup() {
         <div className="relative">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-xs font-medium text-violet-300">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
-            Join your team's workspace
+            Create your company's workspace
           </div>
           <h1 className="text-5xl font-bold leading-[1.12] tracking-tight">
             Safer payment<br />
@@ -168,7 +173,18 @@ export default function Signup() {
               {errs.name && <p className="mt-1 text-xs text-rose-600">{errs.name}</p>}
             </div>
 
-            {/* email */}
+            {/* company */}
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="company">Company</label>
+              <input id="company" name="company" type="text" placeholder="Your company's name" autoComplete="organization"
+                value={form.company} onChange={onChange}
+                className={`input-base ${errs.company ? "border-rose-400 focus:border-rose-400" : ""}`} />
+              {errs.company
+                ? <p className="mt-1 text-xs text-rose-600">{errs.company}</p>
+                : <p className="mt-1 text-[11px] text-slate-400">You become its admin and can add your team in Settings.</p>}
+            </div>
+
+                        {/* email */}
             <div>
               <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="reg-email">Work email</label>
               <input id="reg-email" name="email" type="email" placeholder="you@company.com" autoComplete="email"

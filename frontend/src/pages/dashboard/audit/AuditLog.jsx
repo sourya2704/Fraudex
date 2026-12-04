@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Sidebar from "../../Sidebar/Sidebar";
 import apiClient, { apiError } from "../../../api/client";
 import NotificationBell from "../../../components/NotificationBell";
+import StickerStrip from "../../../components/StickerStrip";
 
 /* ── meta ─────────────────────────────────────────────────────────────────── */
 const META = {
@@ -229,6 +230,7 @@ export default function AuditLog() {
         </header>
 
         <div className="mx-auto max-w-5xl space-y-5 px-5 py-7 sm:px-8">
+          <StickerStrip page="audit" />
 
           {!loading && !error && <StatsBar logs={logs}/>}
 

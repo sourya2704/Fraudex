@@ -11,6 +11,7 @@ import {
 import apiClient, { apiError } from "../../../api/client";
 import Sidebar from "../../Sidebar/Sidebar";
 import NotificationBell from "../../../components/NotificationBell";
+import StickerStrip from "../../../components/StickerStrip";
 
 /* ── Risk config ─────────────────────────────────────────────────────────── */
 const RISK = {
@@ -191,6 +192,7 @@ export default function FraudDetection() {
         </header>
 
         <div className="mx-auto max-w-7xl space-y-5 px-5 py-6 sm:px-8">
+          <StickerStrip page="fraud" />
 
           {error && (
             <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">{error}</div>

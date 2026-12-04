@@ -5,6 +5,7 @@ import {
   ChevronRight,
   FileUp,
   Info,
+  Mail,
   ShieldAlert,
   XCircle,
   X,
@@ -21,6 +22,7 @@ const TYPE_META = {
   REVIEW_DECISION:        { Icon: CheckCircle2,   color: "text-green-500",  bg: "bg-green-50"  },
   INVOICE_STATUS_CHANGED: { Icon: Info,           color: "text-indigo-500", bg: "bg-indigo-50" },
   AI_ANALYSIS_COMPLETE:   { Icon: Info,           color: "text-violet-500", bg: "bg-violet-50" },
+  INVOICE_FROM_EMAIL:     { Icon: Mail,           color: "text-indigo-500", bg: "bg-indigo-50" },
 };
 
 function timeAgo(ts) {

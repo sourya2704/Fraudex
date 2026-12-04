@@ -23,6 +23,8 @@ from app.database.connection import SessionLocal, engine, Base
 from app.models.vendor import Vendor
 from app.models.invoice import Invoice, InvoiceStatus
 from app.models import *   # ensure all models are registered
+import app.main  # noqa: F401,E402  (tables, migrations, company-isolation hooks)
+from app.core.tenancy import platform_organization, set_tenant
 
 random.seed(42)
 
@@ -215,6 +217,11 @@ def build_invoice(
 
 def seed():
     db = SessionLocal()
+    # Demo data belongs to the platform organization; every vendor and
+    # invoice created below is stamped with it.
+    org = platform_organization(db)
+    db.commit()
+    set_tenant(db, org.id)
     try:
         # Remove existing seed data
         existing = db.query(Vendor).filter(

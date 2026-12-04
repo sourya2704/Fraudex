@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from fastapi import (
     APIRouter,
@@ -237,20 +238,15 @@ def _match_or_create_vendor(db: Session, parsed_vendor: dict):
     return None
 
 
-@router.post("/{invoice_id}/extract", response_model=InvoiceResponse)
-def extract_invoice_text(
-    invoice_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    invoice = _get_invoice_or_404(db, invoice_id)
+def extract_into_invoice(db: Session, invoice: Invoice, user_id: Optional[int]) -> None:
+    """
+    Read the invoice's document, fill in the parsed fields, link the vendor
+    and replace the line items. Logs the outcome; the caller commits.
 
-    if not invoice.document_path:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invoice has no uploaded document to extract from",
-        )
-
+    Raises ExtractionError (with the invoice marked PROCESSING_FAILED and the
+    uploader notified) when no text can be read. Shared by the extract
+    endpoint and invoices arriving by email.
+    """
     invoice.status = InvoiceStatus.PROCESSING.value
     db.commit()
 
@@ -261,24 +257,21 @@ def extract_invoice_text(
         log_action(
             db,
             action="INVOICE_EXTRACTED",
-            user_id=current_user.id,
-            invoice_id=invoice_id,
+            user_id=user_id,
+            invoice_id=invoice.id,
             detail={"success": False, "error": str(e)},
         )
-        notify(
-            db,
-            user_id=current_user.id,
-            type="PROCESSING_FAILED",
-            title="Invoice processing failed",
-            message=f"Failed to extract text from Invoice #{invoice_id}: {str(e)}",
-            invoice_id=invoice_id,
-        )
+        if user_id is not None:
+            notify(
+                db,
+                user_id=user_id,
+                type="PROCESSING_FAILED",
+                title="Invoice processing failed",
+                message=f"Failed to extract text from Invoice #{invoice.id}: {str(e)}",
+                invoice_id=invoice.id,
+            )
         db.commit()
-        db.refresh(invoice)
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Extraction failed: {e}",
-        )
+        raise
 
     invoice.raw_text = raw_text
 
@@ -305,8 +298,8 @@ def extract_invoice_text(
     log_action(
         db,
         action="INVOICE_EXTRACTED",
-        user_id=current_user.id,
-        invoice_id=invoice_id,
+        user_id=user_id,
+        invoice_id=invoice.id,
         detail={
             "success": True,
             "method": method,
@@ -315,6 +308,30 @@ def extract_invoice_text(
             "vendor_id": vendor_linked,
         },
     )
+
+
+@router.post("/{invoice_id}/extract", response_model=InvoiceResponse)
+def extract_invoice_text(
+    invoice_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    invoice = _get_invoice_or_404(db, invoice_id)
+
+    if not invoice.document_path:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invoice has no uploaded document to extract from",
+        )
+
+    try:
+        extract_into_invoice(db, invoice, current_user.id)
+    except ExtractionError as e:
+        db.refresh(invoice)
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Extraction failed: {e}",
+        )
 
     db.commit()
     db.refresh(invoice)

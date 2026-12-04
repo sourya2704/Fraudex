@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, DateTime
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.database.connection import Base
@@ -16,6 +17,10 @@ class User(Base):
     password_hash = Column(String(255), nullable=False)
 
     role = Column(String(50), nullable=False, default="EMPLOYEE")
+
+    # The company this user belongs to; every query is limited to it.
+    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=True, index=True)
+    organization = relationship("Organization")
 
     created_at = Column(
         DateTime(timezone=True),

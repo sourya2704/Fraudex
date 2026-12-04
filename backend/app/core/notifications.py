@@ -13,6 +13,7 @@ TYPES = {
     "REVIEW_DECISION":         "success",
     "INVOICE_STATUS_CHANGED":  "info",
     "AI_ANALYSIS_COMPLETE":    "info",
+    "INVOICE_FROM_EMAIL":      "info",
 }
 
 

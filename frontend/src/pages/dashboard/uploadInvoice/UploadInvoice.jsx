@@ -5,6 +5,7 @@ import Sidebar from "../../Sidebar/Sidebar";
 import InvoiceProcessing from "./InvoiceProcessing";
 import apiClient, { apiError } from "../../../api/client";
 import NotificationBell from "../../../components/NotificationBell";
+import StickerStrip from "../../../components/StickerStrip";
 
 const ACCEPTED = ["application/pdf", "image/jpeg", "image/png"];
 const MAX_FILES = 50;
@@ -124,6 +125,7 @@ export default function UploadInvoice() {
         </header>
 
         <div className="mx-auto max-w-3xl space-y-5 px-5 py-7 sm:px-8">
+          <StickerStrip page="upload" />
 
           {/* Drop zone */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

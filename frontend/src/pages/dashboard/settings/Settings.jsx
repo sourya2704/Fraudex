@@ -1,4 +1,4 @@
-﻿import { Camera, Lock, Moon, Save, ShieldCheck, Sun, Trash2 } from "lucide-react";
+﻿import { Building2, Camera, Lock, Moon, Save, ShieldCheck, Sun, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import apiClient, { apiError } from "../../../api/client";
 import { useAuth } from "../../../context/AuthContext";
@@ -7,6 +7,9 @@ import { useTheme } from "../../../context/ThemeContext";
 import Sidebar from "../../Sidebar/Sidebar";
 import NotificationBell from "../../../components/NotificationBell";
 import ModelPanel from "../../../components/ModelPanel";
+import InboxPanel from "../../../components/InboxPanel";
+import TeamPanel from "../../../components/TeamPanel";
+import StickerStrip from "../../../components/StickerStrip";
 
 const ROLE_META = {
   ADMIN:           { label: "Admin",           cls: "bg-rose-50 text-rose-600 border-rose-200",       dot: "bg-rose-500",   solidBg: "bg-rose-500"   },
@@ -160,6 +163,7 @@ export default function Settings() {
         </header>
 
         <div className="mx-auto max-w-2xl space-y-4 px-5 py-8 sm:px-8">
+          <StickerStrip page="settings" />
 
           {/* ── Profile card ─────────────────────────────────────── */}
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -235,7 +239,12 @@ export default function Settings() {
                 )}
               </div>
 
-              <span className={`mb-1 ml-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${rm.cls}`}>
+              {(profile?.organization_name || authUser?.organization_name) && (
+                <span className="mb-1 ml-auto inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500">
+                  <Building2 size={11} /> {profile?.organization_name || authUser?.organization_name}
+                </span>
+              )}
+              <span className={`mb-1 ${(profile?.organization_name || authUser?.organization_name) ? "" : "ml-auto"} inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${rm.cls}`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${rm.dot}`} />
                 {rm.label}
               </span>
@@ -372,9 +381,15 @@ export default function Settings() {
             </div>
           </section>
 
+          {/* ── Connected inboxes (admins and finance managers) ──── */}
+          {/* ── Team (admins) ──────────────────────────────────────── */}
+          {authUser?.role === "ADMIN" && <TeamPanel currentUserId={authUser?.id} />}
+
+          {(authUser?.role === "ADMIN" || authUser?.role === "FINANCE_MANAGER") && <InboxPanel />}
+
           {/* ── Fraud model (admins and finance managers) ─────────── */}
           {(authUser?.role === "ADMIN" || authUser?.role === "FINANCE_MANAGER") && (
-            <ModelPanel isAdmin={authUser?.role === "ADMIN"} />
+            <ModelPanel isAdmin={Boolean(authUser?.is_platform_admin)} />
           )}
 
           {/* footer */}
