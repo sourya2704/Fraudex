@@ -1,7 +1,7 @@
 # FrauDex — Final Presentation Script
 
 **Presented by:** Varun Yadav & Sourya Singh · **Project by:** Sourya Singh
-**Deck:** 12 slides · **Talk:** about 12 minutes + 3–4 minute live demo
+**Deck:** 13 slides · **Talk:** about 12 minutes + 3–4 minute live demo
 **Live site:** https://fraudex-y5m0.onrender.com
 
 How to use this script:
@@ -64,10 +64,24 @@ How to use this script:
 > 4. It’s **explained** — seven AI agents write why, citing policies.
 > 5. It’s **decided** — a reviewer approves or rejects.
 > 6. FrauDex **learns** — those decisions can retrain the model, and every step is logged.
+
+## Slide 5 — Complete workflow (≈ 1 min) · [V]
+
+> *(Point at the left boxes.)* This one picture shows the whole system. An invoice
+> can come in three ways: a single **upload**, a **bulk upload** of up to 50 files,
+> or automatically from the company’s **email inbox**, every 5 minutes.
 >
+> *(Follow the arrows left to right.)* **1 · Read** — OCR and the parser pull out
+> every field. **2 · Check** — rules plus the ML model give a 0–100 risk score.
+> **3 · Explain** — seven AI agents write why, citing policy. **4 · Decide** — a
+> reviewer approves or rejects.
+>
+> *(Point at the bottom.)* High-risk invoices send **alerts** to the admins, every
+> step goes into the **audit log**, and *(trace the dashed green line)* the
+> reviewer’s decisions go back to **retrain the model** — so FrauDex keeps learning.
 > Now Sourya will explain how the checking works inside.
 
-## Slide 5 — Three layers of checking (≈ 1 min) · [S]
+## Slide 6 — Three layers of checking (≈ 1 min) · [S]
 
 > Thanks Varun. *(Point at the spinning 3D stack.)* Think of FrauDex as three
 > filters stacked on top of each other — you can see an invoice dropping
@@ -82,26 +96,6 @@ How to use this script:
 >
 > *(Point at “In simple words”.)* It’s like three security guards in a row — if
 > one misses a trick, the next one can still catch it.
-
-## Slide 6 — The machine-learning model (≈ 1.5 min) · [S]
-
-> *(Point at the four numbers.)* We trained the model on **10,000 invoices**
-> covering **9 fraud types**. For every invoice it looks at **21 clues** — for
-> example: how much bigger is this amount than the vendor’s usual bill, has the
-> GST rate changed, has this invoice number been used before.
->
-> *(Point at “In simple words”.)* Like a doctor reading 21 test results, the
-> model reads 21 clues and says how likely the invoice is to be fraud.
->
-> *(Point at the bars.)* On invoices it had never seen, rules alone caught
-> **74.9%** of frauds. Adding the model raised that to **90.6%**.
->
-> *(Point at the red “Bug” card.)* We also found and fixed a real bug: the model
-> was 99.7% sure a normal invoice was fraud, because in our training data only
-> fake invoices had paise in the amount. That’s called **data leakage**. After
-> fixing the data, that invoice scores 12.8%.
->
-> And we made scoring **120 times faster** — from 4.5 seconds to 37 milliseconds per invoice.
 
 ## Slide 7 — Seven AI agents (≈ 1.5 min) · [S]
 
@@ -121,7 +115,27 @@ How to use this script:
 > The final score is **60% rules + 40% AI**, and if no AI model is available,
 > FrauDex still works using rules and the ML model.
 
-## Slide 8 — Invoices by email (≈ 1 min) · [S]
+## Slide 8 — The machine-learning model (≈ 1.5 min) · [S]
+
+> *(Point at the four numbers.)* We trained the model on **10,000 invoices**
+> covering **9 fraud types**. For every invoice it looks at **21 clues** — for
+> example: how much bigger is this amount than the vendor’s usual bill, has the
+> GST rate changed, has this invoice number been used before.
+>
+> *(Point at “In simple words”.)* Like a doctor reading 21 test results, the
+> model reads 21 clues and says how likely the invoice is to be fraud.
+>
+> *(Point at the bars.)* On invoices it had never seen, rules alone caught
+> **74.9%** of frauds. Adding the model raised that to **90.6%**.
+>
+> *(Point at the red “Bug” card.)* We also found and fixed a real bug: the model
+> was 99.7% sure a normal invoice was fraud, because in our training data only
+> fake invoices had paise in the amount. That’s called **data leakage**. After
+> fixing the data, that invoice scores 12.8%.
+>
+> And we made scoring **120 times faster** — from 4.5 seconds to 37 milliseconds per invoice.
+
+## Slide 9 — Invoices by email (≈ 1 min) · [S]
 
 > Most companies receive invoices by email, so FrauDex can read the inbox itself.
 > *(Go down the four steps.)* The company connects its Gmail once with a Gmail
@@ -136,7 +150,7 @@ How to use this script:
 > the due date before the invoice date, the wrong 21% GST, and the amount just
 > under the ₹1 lakh approval limit.
 
-## Slide 9 — Many companies, one FrauDex (≈ 1 min) · [S]
+## Slide 10 — Many companies, one FrauDex (≈ 1 min) · [S]
 
 > FrauDex works like a real online product: many companies can use it at the
 > same time. *(Point at the two company boxes.)* When someone signs up, a new
@@ -151,7 +165,7 @@ How to use this script:
 > query is automatically limited to the user’s company, so data can never leak
 > between companies — even if a developer forgets a filter.
 
-## Slide 10 — Features (≈ 45 s) · [V]
+## Slide 11 — Features (≈ 45 s) · [V]
 
 > To sum up the product, *(touch each card quickly)*: email inbox import, bulk
 > upload of 50 files with a “Check all” button that scans about 1,000 invoices
@@ -159,7 +173,7 @@ How to use this script:
 > a model that learns from reviewers with one-click rollback, and a full audit
 > log with instant alerts. All in a 3D animated dashboard with dark and light mode.
 
-## Slide 11 — Built, tested, deployed (≈ 45 s) · [S]
+## Slide 12 — Built, tested, deployed (≈ 45 s) · [S]
 
 > *(Left card.)* The backend is **FastAPI** with **PostgreSQL**; the frontend is
 > **React** with Tailwind and three.js; the model uses **scikit-learn**; the AI
@@ -173,7 +187,7 @@ How to use this script:
 
 ## Live demo (≈ 3–4 min) · [S] drives, [V] explains
 
-Do this **after slide 11**, then come back to slide 12.
+Do this **after slide 12**, then come back to slide 13.
 
 1. **Open** https://fraudex-y5m0.onrender.com and log in as the **demo admin**
    (the email and password set in Render).
@@ -191,7 +205,7 @@ Do this **after slide 11**, then come back to slide 12.
 
 If the internet fails, show the slides 7–9 screenshots and say what would happen.
 
-## Slide 12 — Thank you (≈ 30 s) · [V]
+## Slide 13 — Thank you (≈ 30 s) · [V]
 
 > That brings us to the end. FrauDex reads every invoice — even ones that arrive
 > by email — checks it with rules, a trained model and AI agents, explains why in
